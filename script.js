@@ -1,41 +1,62 @@
-function checkAnswer(id, correct1, cor2, feedId) {
+
+// Print a green message when the user submits a correct answer.
+const correct = (element) => {
+    element.innerHTML   = "Correct!";
+    element.style.color = "green";
+}
+
+// Print a red message when the user submits an incorrect answer.
+// This one is chunky because it has to handle the case where there are multiple correct answers.
+const incorrect = (element, correct) => {
+    const isArray = Array.isArray(correct);
+    element.innerHTML      = `Wrong! :(\nCorrect answer${isArray ? 's' : ''}: '${isArray ? correct.join("', '") : correct}'`;
+    element.style.color    = "red";
+}
+
+// Print a yellow message when the user submits a blank answer
+const undecided = (element) => {
+    element.innerHTML   = "Hey it would be really cool if you answered yk...";
+    element.style.color = "yellow";
+}
+
+// Check if an answer is correct.
+// When there are multiple correct answers, call the function like this:
+//  checkAnswer(..., [a, b, c], ...)
+function checkAnswer(id, possible_answers, feedId) {
     console.log("hi")
-    let ans = document.getElementById(id).value.trim().toLowerCase();
-    correct1 = correct1.toLowerCase();
-    cor2 = cor2.toLowerCase();
+
+    let answer   = document.getElementById(id).value.trim().toLowerCase();
+    possible_answers = possible_answers.map(a => a.toLowerCase());
+
     let feedback = document.getElementById(feedId);
-    if (ans == correct1 || ans == cor2) {
-        feedback.innerHTML = "Correct!";
-        feedback.style.color = "green";
-    } else if (ans == '') {
-        feedback.innerHTML = "Hey it would be really cool if you answered yk...";
-        feedback.style.color = "yellow";
+
+    if (possible_answers.includes(answer)) {
+        correct(feedback);
+    } else if (answer == '') {
+        undecided(feedback);
     } else {
-        feedback.innerHTML = `Wrong! :(\nCorrect answer: '${correct1}'`;
-        feedback.style.color = "red";
+        incorrect(feedback, possible_answers);
     }
 }
 
-function checkRad(name, correct, feedId) {
+// Check if the user selected the correct answer for a radio button.
+function checkRad(name, correct_answer, feedId) {
     console.log("hi")
-    let answer = '';
+
     let rads = document.getElementsByName(name);
-    for (let i = 0; i < rads.length; i++) {
-        if (rads[i].checked) {
-            answer = rads[i].value;
-            break;
-        }
-    }
+
+    // Find the checked box
+    const answer = [...rads].find(rad => rad.checked)?.value;
+
     let feedback = document.getElementById(feedId);
-    if (answer == correct) {
-        feedback.innerHTML = "Correct!";
-        feedback.style.color = "green";
-    } else if (answer == '') {
-        feedback.innerHTML = "Hey it would be really cool if you answered yk...";
-        feedback.style.color = "yellow";
-    } 
+    if (answer == correct_answer) {
+        correct(feedback);
+    } else if (answer == null) {
+        // We're checking on null here because answer will be undefined if no answer is provided,
+        // not a blank string ('').
+        undecided(feedback);
+    }
     else {
-        feedback.innerHTML = `Wrong :(\nCorrect answer: '${correct}'`;
-        feedback.style.color = "red";
+        incorrect(feedback, correct_answer);
     }
 }
